@@ -1,13 +1,15 @@
-import { Import, Settings, User, Users } from "lucide-react";
+import { Import, Settings, User, Users, Search } from "lucide-react";
 import { CanAccess, useTranslate, useUserMenu } from "ra-core";
 import { Link, matchPath, useLocation } from "react-router";
 import { RefreshButton } from "@/components/admin/refresh-button";
 import { ThemeModeToggle } from "@/components/admin/theme-mode-toggle";
 import { UserMenu } from "@/components/admin/user-menu";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import { ImportPage } from "../misc/ImportPage";
+import { useGlobalSearchContext } from "../misc/GlobalSearchContext";
 
 const Header = () => {
   const { darkModeLogo, lightModeLogo, title } = useConfigurationContext();
@@ -80,6 +82,7 @@ const Header = () => {
                 </nav>
               </div>
               <div className="flex items-center">
+                <GlobalSearchButton />
                 <ThemeModeToggle />
                 <RefreshButton />
                 <UserMenu>
@@ -185,4 +188,26 @@ const ImportFromJsonMenuItem = () => {
     </DropdownMenuItem>
   );
 };
+
+const GlobalSearchButton = () => {
+  const { open } = useGlobalSearchContext();
+  const isMac =
+    typeof navigator !== "undefined" && /Mac/.test(navigator.platform);
+  const shortcut = isMac ? "⌘K" : "Ctrl K";
+
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={() => open()}
+      className="gap-2 text-muted-foreground"
+      aria-label="Open global search"
+    >
+      <Search className="w-4 h-4" />
+      <span className="hidden sm:inline text-xs">Search</span>
+      <span className="text-xs opacity-60 ml-1">{shortcut}</span>
+    </Button>
+  );
+};
+
 export default Header;
