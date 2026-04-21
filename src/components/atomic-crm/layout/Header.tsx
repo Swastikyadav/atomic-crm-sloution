@@ -7,6 +7,7 @@ import { UserMenu } from "@/components/admin/user-menu";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
 import { useConfigurationContext } from "../root/ConfigurationContext";
+import { GlobalSearch } from "../misc/GlobalSearch";
 import { ImportPage } from "../misc/ImportPage";
 
 const Header = () => {
@@ -80,6 +81,7 @@ const Header = () => {
                 </nav>
               </div>
               <div className="flex items-center">
+                <GlobalSearch />
                 <ThemeModeToggle />
                 <RefreshButton />
                 <UserMenu>
