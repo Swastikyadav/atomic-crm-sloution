@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/command";
 
 import { ListBox } from "./ListBox";
+import { filterCompanies, filterContacts, filterDeals } from "./searchFilters";
+import type { Company, Contact, Deal } from "./searchTypes";
 
 export const GlobalSearch = () => {
   const [open, setOpen] = useState(false);
@@ -70,34 +72,29 @@ export const GlobalSearch = () => {
     { enabled: open },
   );
 
-  const needle = debouncedQuery.trim().toLowerCase();
+  const contactRows = useMemo(
+    () =>
+      hasMinQuery
+        ? filterContacts((contacts.data ?? []) as Contact[], debouncedQuery)
+        : [],
+    [contacts.data, hasMinQuery, debouncedQuery],
+  );
 
-  const contactRows = useMemo(() => {
-    if (!hasMinQuery || !needle) return [];
-    return (contacts.data ?? [])
-      .filter((c: Contact) => {
-        const hay = [c.first_name, c.last_name, c.email, c.title]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-        return hay.includes(needle);
-      })
-      .slice(0, 5);
-  }, [contacts.data, hasMinQuery, needle]);
+  const companyRows = useMemo(
+    () =>
+      hasMinQuery
+        ? filterCompanies((companies.data ?? []) as Company[], debouncedQuery)
+        : [],
+    [companies.data, hasMinQuery, debouncedQuery],
+  );
 
-  const companyRows = useMemo(() => {
-    if (!hasMinQuery || !needle) return [];
-    return (companies.data ?? [])
-      .filter((co: Company) => (co.name ?? "").toLowerCase().includes(needle))
-      .slice(0, 5);
-  }, [companies.data, hasMinQuery, needle]);
-
-  const dealRows = useMemo(() => {
-    if (!hasMinQuery || !needle) return [];
-    return (deals.data ?? [])
-      .filter((d: Deal) => (d.name ?? "").toLowerCase().includes(needle))
-      .slice(0, 5);
-  }, [deals.data, hasMinQuery, needle]);
+  const dealRows = useMemo(
+    () =>
+      hasMinQuery
+        ? filterDeals((deals.data ?? []) as Deal[], debouncedQuery)
+        : [],
+    [deals.data, hasMinQuery, debouncedQuery],
+  );
 
   const totalRows = contactRows.length + companyRows.length + dealRows.length;
 
@@ -283,25 +280,3 @@ function useDebouncedValue<T>(value: T, delay: number): T {
   }, [value, delay]);
   return debounced;
 }
-
-type Contact = {
-  id: string | number;
-  first_name?: string | null;
-  last_name?: string | null;
-  email?: string | null;
-  title?: string | null;
-  company_name?: string | null;
-};
-
-type Company = {
-  id: string | number;
-  name: string;
-  sector?: string | null;
-};
-
-type Deal = {
-  id: string | number;
-  name: string;
-  stage?: string | null;
-  category?: string | null;
-};

@@ -5,6 +5,9 @@
   "scripts": {
     "test:unit:app": "vitest --config vitest.config.ts",
     "test:unit:functions": "vitest --config vitest.functions.config.ts",
+    "test:task": "vitest --config vitest.task.config.ts",
+    "test:task:p2p": "vitest --config vitest.task.config.ts task/p2p.test.ts",
+    "test:task:f2p": "vitest --config vitest.task.config.ts task/f2p.test.ts",    
     "dev": "vite --force",
     "dev:demo": "vite --config vite.demo.config --force",
     "build": "tsc && vite build",
