@@ -16,6 +16,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandEmpty,
 } from "@/components/ui/command";
 
 export const GlobalSearch = () => {
@@ -186,12 +187,15 @@ export const GlobalSearch = () => {
           )}
 
           {hasMinQuery && allResolved && !hasError && totalRows === 0 && (
-            <div
-              role="status"
-              className="px-3 py-6 text-center text-sm text-muted-foreground"
-            >
-              No results found.
-            </div>
+            <CommandEmpty asChild>
+              <p
+                role="status"
+                className="px-3 py-6 text-center text-sm text-muted-foreground"
+               >
+                No results found.
+               </p>
+
+            </CommandEmpty>
           )}
 
           {contactRows.length > 0 && (
