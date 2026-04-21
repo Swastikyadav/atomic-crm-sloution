@@ -1,23 +1,16 @@
-import {
-  Briefcase,
-  Building,
-  CornerDownLeft,
-  Loader2,
-  Search,
-  Users,
-} from "lucide-react";
+import { Briefcase, Building, Loader2, Search, Users } from "lucide-react";
 import { useGetList } from "ra-core";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 
 import {
   CommandDialog,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
   CommandEmpty,
+  CommandInput,
+  CommandList,
 } from "@/components/ui/command";
+
+import { ListBox } from "./ListBox";
 
 export const GlobalSearch = () => {
   const [open, setOpen] = useState(false);
@@ -191,15 +184,14 @@ export const GlobalSearch = () => {
               <p
                 role="status"
                 className="px-3 py-6 text-center text-sm text-muted-foreground"
-               >
+              >
                 No results found.
-               </p>
-
+              </p>
             </CommandEmpty>
           )}
 
           {contactRows.length > 0 && (
-            <CommandGroup heading="Contacts">
+            <ListBox heading="Contacts">
               {contactRows.map((c: Contact) => {
                 const name =
                   `${c.first_name ?? ""} ${c.last_name ?? ""}`.trim();
@@ -207,105 +199,81 @@ export const GlobalSearch = () => {
                   .filter(Boolean)
                   .join(" · ");
                 return (
-                  <CommandItem
+                  <ListBox.Item
                     key={`contact-${c.id}`}
                     value={`contact-${c.id}`}
                     onSelect={() => activateContact(c.id)}
-                    className="group"
                   >
-                    <Users
-                      className="text-muted-foreground"
-                      aria-hidden="true"
-                    />
-                    <div className="flex min-w-0 flex-col">
-                      <span className="truncate">
+                    <ListBox.Icon>
+                      <Users />
+                    </ListBox.Icon>
+                    <ListBox.Content>
+                      <ListBox.Primary>
                         {name || c.email || "(no name)"}
-                      </span>
+                      </ListBox.Primary>
                       {secondary && (
-                        <span className="truncate text-xs text-muted-foreground">
-                          {secondary}
-                        </span>
+                        <ListBox.Secondary>{secondary}</ListBox.Secondary>
                       )}
-                    </div>
-                    <TrailingEnterCue />
-                  </CommandItem>
+                    </ListBox.Content>
+                  </ListBox.Item>
                 );
               })}
-            </CommandGroup>
+            </ListBox>
           )}
 
           {companyRows.length > 0 && (
-            <CommandGroup heading="Companies">
+            <ListBox heading="Companies">
               {companyRows.map((co: Company) => (
-                <CommandItem
+                <ListBox.Item
                   key={`company-${co.id}`}
                   value={`company-${co.id}`}
                   onSelect={() => activateCompany(co.id)}
-                  className="group"
                 >
-                  <Building
-                    className="text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <div className="flex min-w-0 flex-col">
-                    <span className="truncate">{co.name}</span>
+                  <ListBox.Icon>
+                    <Building />
+                  </ListBox.Icon>
+                  <ListBox.Content>
+                    <ListBox.Primary>{co.name}</ListBox.Primary>
                     {co.sector && (
-                      <span className="truncate text-xs text-muted-foreground">
-                        {co.sector}
-                      </span>
+                      <ListBox.Secondary>{co.sector}</ListBox.Secondary>
                     )}
-                  </div>
-                  <TrailingEnterCue />
-                </CommandItem>
+                  </ListBox.Content>
+                </ListBox.Item>
               ))}
-            </CommandGroup>
+            </ListBox>
           )}
 
           {dealRows.length > 0 && (
-            <CommandGroup heading="Deals">
+            <ListBox heading="Deals">
               {dealRows.map((d: Deal) => {
                 const secondary = [d.stage, d.category]
                   .filter(Boolean)
                   .join(" · ");
                 return (
-                  <CommandItem
+                  <ListBox.Item
                     key={`deal-${d.id}`}
                     value={`deal-${d.id}`}
                     onSelect={() => activateDeal(d.id)}
-                    className="group"
                   >
-                    <Briefcase
-                      className="text-muted-foreground"
-                      aria-hidden="true"
-                    />
-                    <div className="flex min-w-0 flex-col">
-                      <span className="truncate">{d.name}</span>
+                    <ListBox.Icon>
+                      <Briefcase />
+                    </ListBox.Icon>
+                    <ListBox.Content>
+                      <ListBox.Primary>{d.name}</ListBox.Primary>
                       {secondary && (
-                        <span className="truncate text-xs text-muted-foreground">
-                          {secondary}
-                        </span>
+                        <ListBox.Secondary>{secondary}</ListBox.Secondary>
                       )}
-                    </div>
-                    <TrailingEnterCue />
-                  </CommandItem>
+                    </ListBox.Content>
+                  </ListBox.Item>
                 );
               })}
-            </CommandGroup>
+            </ListBox>
           )}
         </CommandList>
       </CommandDialog>
     </>
   );
 };
-
-const TrailingEnterCue = () => (
-  <span
-    aria-hidden="true"
-    className="ml-auto flex items-center text-muted-foreground opacity-0 group-data-[selected=true]:opacity-100"
-  >
-    <CornerDownLeft className="size-3" />
-  </span>
-);
 
 function useDebouncedValue<T>(value: T, delay: number): T {
   const [debounced, setDebounced] = useState(value);
