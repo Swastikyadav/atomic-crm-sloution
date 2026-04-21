@@ -14,10 +14,12 @@ import { ListBox } from "./ListBox";
 import { filterCompanies, filterContacts, filterDeals } from "./searchFilters";
 import type { Company, Contact, Deal } from "./searchTypes";
 
+export const SEARCH_DEBOUNCE_MS = 300;
+
 export const GlobalSearch = () => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const debouncedQuery = useDebouncedValue(query, 300);
+  const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
   const navigate = useNavigate();
 
   const isMac = useMemo(

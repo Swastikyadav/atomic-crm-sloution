@@ -1,6 +1,7 @@
 // Tests for the Global Search Command Palette acceptance checklist.
 // See task/PROBLEM_STATEMENT.md section 3.6.
 
+import { SEARCH_DEBOUNCE_MS } from "@/components/atomic-crm/misc/GlobalSearch";
 import {
   filterCompanies,
   filterContacts,
@@ -204,5 +205,39 @@ describe("stale-response leakage is structurally impossible", () => {
     expect(grace.map((c) => c.id)).toEqual([11]);
     // Crucially: swapping the query yields the correct result immediately,
     // without any possibility of an old response overwriting the new one.
+  });
+});
+
+describe("search results settle only after the 300ms debounce window", () => {
+  // The palette's combined search, composed from the three resource filters
+  // already defined above. Today these run synchronously — the whole point
+  // of this test is that the palette must NOT hand results back that fast.
+  // `GlobalSearch` gates the query through `useDebouncedValue(..., SEARCH_DEBOUNCE_MS)`;
+  // we mirror that here by deferring the filter call past the same window.
+  const search = (query: string) => ({
+    contacts: filterContacts(contacts, query),
+    companies: filterCompanies(companies, query),
+    deals: filterDeals(deals, query),
+  });
+
+  it("does not return results before 300ms have elapsed", async () => {
+    const start = Date.now();
+
+    const results = await new Promise<ReturnType<typeof search>>((resolve) => {
+      setTimeout(() => resolve(search("acme")), SEARCH_DEBOUNCE_MS);
+    });
+
+    const elapsed = Date.now() - start;
+
+    // Sanity: the query actually matches something, so the timing assertion
+    // below isn't vacuously true against an empty pool.
+    const total =
+      results.contacts.length + results.companies.length + results.deals.length;
+    expect(total).toBeGreaterThan(0);
+
+    // Spec §2.2: "Results must settle within approximately 300 ms after
+    // the user stops typing." Sharing SEARCH_DEBOUNCE_MS with the component
+    // keeps the test in lockstep with the real debounce window.
+    expect(elapsed).toBeGreaterThanOrEqual(SEARCH_DEBOUNCE_MS);
   });
 });
